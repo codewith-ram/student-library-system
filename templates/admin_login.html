@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - Library Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@300;400;500;600;700&family=SF+Pro+Text:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --apple-gray-50: #f2f2f7;
+            --apple-gray-100: #e5e5ea;
+            --apple-gray-200: #d1d1d6;
+            --apple-gray-300: #c7c7cc;
+            --apple-gray-400: #a9a9ae;
+            --apple-gray-500: #8e8e93;
+            --apple-gray-600: #636366;
+            --apple-gray-700: #48484a;
+            --apple-gray-800: #3a3a3c;
+            --apple-gray-900: #1d1d1f;
+            --apple-blue: #007aff;
+            --apple-blue-light: #5ac8fa;
+            --apple-green: #34c759;
+            --apple-orange: #ff9500;
+            --apple-red: #ff3b30;
+            --apple-purple: #af52de;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+            --shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+        }
+
+        * {
+            font-family: 'SF Pro Text', 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1d1d1f 0%, #2d2d2f 50%, #3a3a3c 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            font-feature-settings: "kern" 1, "liga" 1, "calt" 1, "pnum" 1, "tnum" 0, "onum" 1, "lnum" 0, "dlig" 0;
+            text-rendering: optimizeLegibility;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            letter-spacing: -0.015em;
+            line-height: 1.6;
+        }
+
+        .admin-login-container {
+            width: 100%;
+            max-width: 480px;
+            position: relative;
+        }
+
+        .admin-login-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(50px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 32px;
+            box-shadow: 0 32px 80px rgba(0, 0, 0, 0.3);
+            padding: 56px 48px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            line-height: 1.8;
+        }
+
+        .admin-login-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.4);
+        }
+
+        .admin-logo {
+            width: 96px;
+            height: 96px;
+            margin: 0 auto 32px;
+            display: block;
+            background: linear-gradient(135deg, var(--apple-blue), var(--apple-purple));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 32px rgba(0, 122, 255, 0.3);
+        }
+
+        .admin-logo i {
+            font-size: 2.5rem;
+            color: white;
+        }
+
+        .admin-title {
+            text-align: center;
+            font-size: 2.25rem;
+            font-weight: 700;
+            color: var(--apple-gray-900);
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #007aff 0%, #5ac8fa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .admin-subtitle {
+            text-align: center;
+            font-size: 1.1rem;
+            color: var(--apple-gray-600);
+            margin-bottom: 40px;
+            font-weight: 500;
+        }
+
+        .form-section {
+            margin-bottom: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 28px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--apple-gray-700);
+            margin-bottom: 8px;
+            letter-spacing: -0.015em;
+            line-height: 1.4;
+        }
+
+        .form-label i {
+            margin-right: 8px;
+            color: var(--apple-gray-500);
+            width: 16px;
+            text-align: center;
+        }
+
+        .admin-input {
+            background: rgba(255, 255, 255, 0.95);
+            border: 2px solid rgba(0, 0, 0, 0.08);
+            border-radius: 16px;
+            padding: 18px 20px;
+            font-size: 16px;
+            font-weight: 400;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            height: 60px;
+            backdrop-filter: blur(15px);
+            letter-spacing: -0.015em;
+            line-height: 1.6;
+            width: 100%;
+        }
+
+        .admin-input:focus {
+            outline: none;
+            border-color: #007aff;
+            box-shadow: 0 0 0 4px rgba(0, 122, 255, 0.15);
+            background: rgba(255, 255, 255, 1);
+            transform: translateY(-1px);
+        }
+
+        .admin-input::placeholder {
+            color: var(--apple-gray-400);
+            font-weight: 400;
+            letter-spacing: -0.015em;
+        }
+
+        .admin-button {
+            background: linear-gradient(135deg, #007aff 0%, #5ac8fa 100%);
+            border: none;
+            border-radius: 16px;
+            padding: 18px 32px;
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            width: 100%;
+            height: 60px;
+            letter-spacing: 0.025em;
+            text-transform: none;
+            box-shadow: 0 4px 16px rgba(0, 122, 255, 0.3);
+        }
+
+        .admin-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 122, 255, 0.4);
+            background: linear-gradient(135deg, #0056cc 0%, #4a9eff 100%);
+        }
+
+        .admin-button:active {
+            transform: translateY(0);
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 24px;
+        }
+
+        .back-link a {
+            color: var(--apple-gray-600);
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .back-link a:hover {
+            color: var(--apple-blue);
+        }
+
+        .back-link i {
+            margin-right: 6px;
+        }
+
+        .validation-message {
+            background: rgba(255, 59, 48, 0.1);
+            border: 1px solid rgba(255, 59, 48, 0.2);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            color: var(--apple-red);
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+        }
+
+        .validation-message i {
+            margin-right: 8px;
+            font-size: 16px;
+        }
+
+        .success-message {
+            background: rgba(52, 199, 89, 0.1);
+            border: 1px solid rgba(52, 199, 89, 0.2);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            color: var(--apple-green);
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+        }
+
+        .success-message i {
+            margin-right: 8px;
+            font-size: 16px;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .admin-login-card {
+            animation: fadeInUp 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .admin-input {
+            animation: fadeInUp 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.1s both;
+        }
+
+        .admin-button {
+            animation: fadeInUp 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.2s both;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-login-container">
+        <div class="admin-login-card">
+            <!-- Logo -->
+            <div class="admin-logo">
+                <i class="fas fa-user-shield"></i>
+            </div>
+
+            <!-- Title -->
+            <h1 class="admin-title">Admin Access</h1>
+            <p class="admin-subtitle">Library Management Control Center</p>
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        {% if category == 'error' %}
+                            <div class="validation-message">
+                                <i class="fas fa-exclamation-circle"></i>{{ message }}
+                            </div>
+                        {% elif category == 'success' %}
+                            <div class="success-message">
+                                <i class="fas fa-check-circle"></i>{{ message }}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Login Form -->
+            <form method="POST" class="form-section">
+                <div class="form-group">
+                    <label for="username" class="form-label">
+                        <i class="fas fa-user"></i>Username
+                    </label>
+                    <input type="text" class="admin-input" id="username" name="username"
+                           placeholder="Enter your admin username" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password" class="form-label">
+                        <i class="fas fa-lock"></i>Password
+                    </label>
+                    <input type="password" class="admin-input" id="password" name="password"
+                           placeholder="Enter your password" required>
+                </div>
+
+                <button type="submit" class="admin-button">
+                    <i class="fas fa-sign-in-alt me-2"></i>Access Admin Panel
+                </button>
+            </form>
+
+            <!-- Back to Main Login -->
+            <div class="back-link">
+                <a href="{{ url_for('login') }}">
+                    <i class="fas fa-arrow-left"></i>Back to Main Login
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Library Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@300;400;500;600;700&family=SF+Pro+Text:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --apple-gray-50: #f2f2f7;
+            --apple-gray-100: #e5e5ea;
+            --apple-gray-200: #d1d1d6;
+            --apple-gray-300: #c7c7cc;
+            --apple-gray-400: #a9a9ae;
+            --apple-gray-500: #8e8e93;
+            --apple-gray-600: #636366;
+            --apple-gray-700: #48484a;
+            --apple-gray-800: #3a3a3c;
+            --apple-gray-900: #1d1d1f;
+            --apple-blue: #007aff;
+            --apple-blue-light: #5ac8fa;
+            --apple-green: #34c759;
+            --apple-orange: #ff9500;
+            --apple-red: #ff3b30;
+            --apple-purple: #af52de;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+            --shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+        }
+
+        * {
+            font-family: 'SF Pro Text', 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f2f2f7 0%, #e5e5ea 50%, #d1d1d6 100%);
+            min-height: 100vh;
+            padding-top: 80px;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(40px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 24px;
+            box-shadow: var(--shadow-xl);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .glass-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 32px 64px rgba(0, 0, 0, 0.15);
+        }
+
+        .apple-navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            box-shadow: var(--shadow-sm);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(248,250,252,0.9) 100%);
+            border-radius: 20px;
+            padding: 24px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #007aff 0%, #5ac8fa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .metric-label {
+            font-size: 0.9rem;
+            color: var(--apple-gray-600);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .activity-item {
+            background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.95) 100%);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.3s ease;
+        }
+
+        .activity-item:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .activity-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 16px;
+        }
+
+        .activity-icon.student {
+            background: linear-gradient(135deg, var(--apple-blue), #5ac8fa);
+        }
+
+        .activity-icon.book {
+            background: linear-gradient(135deg, var(--apple-green), #51cf66);
+        }
+
+        .activity-icon.warning {
+            background: linear-gradient(135deg, var(--apple-orange), #ffcc00);
+        }
+
+        .activity-icon.danger {
+            background: linear-gradient(135deg, var(--apple-red), #ff6b6b);
+        }
+
+        .quick-action-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(248,250,252,0.9) 100%);
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.3);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .quick-action-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--apple-blue), var(--apple-purple));
+        }
+
+        .quick-action-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .student-overview-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.95) 100%);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.3s ease;
+        }
+
+        .student-overview-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
+        }
+
+        .status-active {
+            background: linear-gradient(135deg, var(--apple-green), #51cf66);
+            color: white;
+        }
+
+        .status-overdue {
+            background: linear-gradient(135deg, var(--apple-red), #ff6b6b);
+            color: white;
+        }
+
+        .status-returned {
+            background: linear-gradient(135deg, var(--apple-gray-400), var(--apple-gray-500));
+            color: white;
+        }
+
+        .chart-container {
+            background: rgba(255,255,255,0.8);
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 80px;
+            bottom: 0;
+            width: 280px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(0, 0, 0, 0.05);
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        .main-content {
+            margin-left: 280px;
+            padding: 24px;
+        }
+
+        .nav-item {
+            margin-bottom: 8px;
+        }
+
+        .nav-link {
+            padding: 12px 16px;
+            border-radius: 12px;
+            color: var(--apple-gray-700);
+            text-decoration: none;
+            transition: all 0.2s ease;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-link:hover {
+            background: rgba(0, 122, 255, 0.08);
+            color: var(--apple-blue);
+        }
+
+        .nav-link.active {
+            background: var(--apple-blue);
+            color: white;
+        }
+
+        .nav-link i {
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .nav-section {
+            margin-bottom: 24px;
+        }
+
+        .nav-section-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--apple-gray-500);
+            margin-bottom: 12px;
+            padding: 0 16px;
+        }
+
+        .book-management-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(248,250,252,0.95) 100%);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .book-management-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--apple-green), #51cf66);
+        }
+
+        .book-management-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .checkin-checkout-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(248,250,252,0.9) 100%);
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.3);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .checkin-checkout-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--apple-orange), #ffcc00);
+        }
+
+        .checkin-checkout-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="apple-navbar">
+        <div class="container-fluid">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center">
+                    <button class="btn me-3" onclick="toggleSidebar()" style="color: var(--apple-gray-700);">
+                        <i class="fas fa-bars fa-lg"></i>
+                    </button>
+                    <div>
+                        <i class="fas fa-book me-2" style="font-size: 1.5rem; color: var(--apple-blue);"></i>
+                        <span style="font-weight: 600; font-size: 1.25rem; color: var(--apple-gray-800);">Library Admin</span>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center">
+                    <span class="me-3" style="color: var(--apple-gray-700); font-weight: 500;">
+                        <i class="fas fa-user-shield me-2"></i>{{ current_user.name }}
+                    </span>
+                    <a href="{{ url_for('logout') }}" class="btn" style="color: var(--apple-gray-600);">
+                        <i class="fas fa-sign-out-alt me-1"></i>Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <nav>
+            <!-- Main Section -->
+            <div class="nav-section">
+                <div class="nav-section-title">Main</div>
+                <div class="nav-item">
+                    <a href="{{ url_for('admin_dashboard') }}" class="nav-link active">
+                        <i class="fas fa-tachometer-alt"></i>Dashboard
+                    </a>
+                </div>
+            </div>
+
+            <!-- User Management Section -->
+            <div class="nav-section">
+                <div class="nav-section-title">User Management</div>
+                <div class="nav-item">
+                    <a href="{{ url_for('manage_students') }}" class="nav-link">
+                        <i class="fas fa-users"></i>Students
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-user-plus"></i>Add Members
+                    </a>
+                </div>
+            </div>
+
+            <!-- Book Management Section -->
+            <div class="nav-section">
+                <div class="nav-section-title">Book Management</div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-book"></i>View Books
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-plus-circle"></i>Add Books
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-exchange-alt"></i>Check In/Out
+                    </a>
+                </div>
+            </div>
+
+            <!-- System Section -->
+            <div class="nav-section">
+                <div class="nav-section-title">System</div>
+                <div class="nav-item">
+                    <a href="{{ url_for('admin_settings') }}" class="nav-link">
+                        <i class="fas fa-cog"></i>Settings
+                    </a>
+                </div>
+                <div class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-chart-bar"></i>Reports
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Welcome Header -->
+        <div class="glass-card mb-4">
+            <div style="padding: 2rem;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h1 style="font-size: 2rem; font-weight: 700; color: var(--apple-gray-900); margin-bottom: 0.5rem;">
+                            <i class="fas fa-crown me-2" style="color: var(--apple-blue);"></i>Admin Dashboard
+                        </h1>
+                        <p style="color: var(--apple-gray-600); font-size: 1.1rem; margin-bottom: 0;">
+                            Library Management Control Center
+                        </p>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-size: 0.9rem; color: var(--apple-gray-500);">
+                            <i class="fas fa-calendar me-1"></i>{{ moment().format('dddd, MMMM D, YYYY') }}
+                        </div>
+                        <div style="font-size: 0.8rem; color: var(--apple-gray-400); margin-top: 4px;">
+                            <i class="fas fa-clock me-1"></i>{{ moment().format('h:mm A') }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Key Metrics -->
+        <div class="row mb-4">
+            <div class="col-md-3 mb-3">
+                <div class="metric-card">
+                    <div class="metric-value">{{ total_students }}</div>
+                    <div class="metric-label">Total Students</div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="metric-card">
+                    <div class="metric-value">{{ total_books_borrowed }}</div>
+                    <div class="metric-label">Active Borrowings</div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="metric-card">
+                    <div class="metric-value">{{ total_books }}</div>
+                    <div class="metric-label">Total Books</div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="metric-card">
+                    <div class="metric-value">₹{{ total_fines }}</div>
+                    <div class="metric-label">Outstanding Fines</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Recent Activity -->
+            <div class="col-lg-8 mb-4">
+                <div class="glass-card">
+                    <div style="padding: 2rem;">
+                        <h3 style="font-size: 1.5rem; font-weight: 600; margin-bottom: 1.5rem; color: var(--apple-gray-800);">
+                            <i class="fas fa-clock me-2" style="color: var(--apple-blue);"></i>Recent Activity
+                        </h3>
+
+                        {% for student in students[:5] %}
+                            {% for transaction in student.transactions[:2] %}
+                                <div class="activity-item">
+                                    <div class="d-flex align-items-center">
+                                        <div class="activity-icon {% if transaction.return_date %}book{% else %}warning{% endif %}">
+                                            <i class="fas fa-{% if transaction.return_date %}undo{% else %}exclamation-triangle{% endif %}"></i>
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <div class="d-flex justify-content-between align-items-start">
+                                                <div>
+                                                    <h6 style="font-weight: 600; color: var(--apple-gray-800); margin-bottom: 4px;">
+                                                        {{ student.name }}
+                                                    </h6>
+                                                    <p style="color: var(--apple-gray-600); font-size: 0.9rem; margin-bottom: 0;">
+                                                        {% if transaction.return_date %}
+                                                            Returned "{{ transaction.book.title }}"
+                                                        {% else %}
+                                                            Borrowed "{{ transaction.book.title }}"
+                                                        {% endif %}
+                                                    </p>
+                                                </div>
+                                                <div class="text-end">
+                                                    <div style="font-size: 0.8rem; color: var(--apple-gray-500);">
+                                                        {{ transaction.issue_date.strftime('%b %d') }}
+                                                    </div>
+                                                    {% if transaction.return_date %}
+                                                        <span class="status-badge status-returned">Returned</span>
+                                                    {% else %}
+                                                        {% set days_overdue = (datetime.now().date() - transaction.due_date.date()).days %}
+                                                        {% if days_overdue > 0 %}
+                                                            <span class="status-badge status-overdue">{{ days_overdue }}d overdue</span>
+                                                        {% else %}
+                                                            <span class="status-badge status-active">Active</span>
+                                                        {% endif %}
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions & Student Overview -->
+            <div class="col-lg-4">
+                <!-- Quick Actions -->
+                <div class="glass-card mb-4">
+                    <div style="padding: 2rem;">
+                        <h4 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 1.5rem; color: var(--apple-gray-800);">
+                            <i class="fas fa-bolt me-2" style="color: var(--apple-blue);"></i>Quick Actions
+                        </h4>
+
+                        <div class="d-grid gap-3">
+                            <a href="#" class="text-decoration-none">
+                                <div class="quick-action-card">
+                                    <i class="fas fa-plus-circle fa-2x mb-2" style="color: var(--apple-green);"></i>
+                                    <h6 style="font-weight: 600; color: var(--apple-gray-800);">Add Books</h6>
+                                    <p style="color: var(--apple-gray-600); font-size: 0.85rem;">Add new books to inventory</p>
+                                </div>
+                            </a>
+
+                            <a href="#" class="text-decoration-none">
+                                <div class="quick-action-card">
+                                    <i class="fas fa-user-plus fa-2x mb-2" style="color: var(--apple-blue);"></i>
+                                    <h6 style="font-weight: 600; color: var(--apple-gray-800);">Add Members</h6>
+                                    <p style="color: var(--apple-gray-600); font-size: 0.85rem;">Register new members</p>
+                                </div>
+                            </a>
+
+                            <a href="#" class="text-decoration-none">
+                                <div class="checkin-checkout-card">
+                                    <i class="fas fa-exchange-alt fa-2x mb-2" style="color: var(--apple-orange);"></i>
+                                    <h6 style="font-weight: 600; color: var(--apple-gray-800);">Check In/Out</h6>
+                                    <p style="color: var(--apple-gray-600); font-size: 0.85rem;">Manage book transactions</p>
+                                </div>
+                            </a>
+
+                            <a href="{{ url_for('admin_settings') }}" class="text-decoration-none">
+                                <div class="quick-action-card">
+                                    <i class="fas fa-cog fa-2x mb-2" style="color: var(--apple-purple);"></i>
+                                    <h6 style="font-weight: 600; color: var(--apple-gray-800);">System Settings</h6>
+                                    <p style="color: var(--apple-gray-600); font-size: 0.85rem;">Configure preferences</p>
+                                </div>
+                            </a>
+
+                            <div class="quick-action-card">
+                                <i class="fas fa-chart-line fa-2x mb-2" style="color: var(--apple-green);"></i>
+                                <h6 style="font-weight: 600; color: var(--apple-gray-800);">View Reports</h6>
+                                <p style="color: var(--apple-gray-600); font-size: 0.85rem;">Generate analytics</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Student Overview -->
+                <div class="glass-card">
+                    <div style="padding: 2rem;">
+                        <h4 style="font-size: 1.25rem; font-weight: 600; margin-bottom: 1.5rem; color: var(--apple-gray-800);">
+                            <i class="fas fa-users me-2" style="color: var(--apple-blue);"></i>Students Overview
+                        </h4>
+
+                        {% for student in students[:3] %}
+                            <div class="student-overview-card mb-3">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 style="font-weight: 600; color: var(--apple-gray-800); margin-bottom: 2px;">
+                                            {{ student.name }}
+                                        </h6>
+                                        <p style="color: var(--apple-gray-600); font-size: 0.85rem; margin-bottom: 0;">
+                                            {{ student.register_number }}
+                                        </p>
+                                    </div>
+                                    <div class="text-end">
+                                        {% set active_books = student.transactions|selectattr('return_date', 'none')|list|length %}
+                                        <div style="font-size: 1.1rem; font-weight: 600; color: var(--apple-blue);">
+                                            {{ active_books }} Books
+                                        </div>
+                                        {% if active_books > 0 %}
+                                            <div style="font-size: 0.75rem; color: var(--apple-gray-500);">
+                                                Active
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Book Management Section -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="glass-card">
+                    <div style="padding: 2rem;">
+                        <h3 style="font-size: 1.5rem; font-weight: 600; margin-bottom: 1.5rem; color: var(--apple-gray-800);">
+                            <i class="fas fa-book me-2" style="color: var(--apple-green);"></i>Book Management
+                        </h3>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <div class="book-management-card">
+                                    <div class="d-flex align-items-center">
+                                        <div style="width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(135deg, var(--apple-green), #51cf66); display: flex; align-items: center; justify-content: center; margin-right: 16px;">
+                                            <i class="fas fa-plus-circle" style="font-size: 1.25rem; color: white;"></i>
+                                        </div>
+                                        <div>
+                                            <h6 style="font-weight: 600; color: var(--apple-gray-800); margin-bottom: 4px;">Add New Books</h6>
+                                            <p style="color: var(--apple-gray-600); font-size: 0.9rem; margin-bottom: 0;">Add books to your library inventory</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 mb-4">
+                                <div class="book-management-card">
+                                    <div class="d-flex align-items-center">
+                                        <div style="width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(135deg, var(--apple-blue), #5ac8fa); display: flex; align-items: center; justify-content: center; margin-right: 16px;">
+                                            <i class="fas fa-search" style="font-size: 1.25rem; color: white;"></i>
+                                        </div>
+                                        <div>
+                                            <h6 style="font-weight: 600; color: var(--apple-gray-800); margin-bottom: 4px;">Browse Books</h6>
+                                            <p style="color: var(--apple-gray-600); font-size: 0.9rem; margin-bottom: 0;">View and manage existing books</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Member Management Section -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="glass-card">
+                    <div style="padding: 2rem;">
+                        <h3 style="font-size: 1.5rem; font-weight: 600; margin-bottom: 1.5rem; color: var(--apple-gray-800);">
+                            <i class="fas fa-users me-2" style="color: var(--apple-blue);"></i>Member Management
+                        </h3>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <div class="book-management-card">
+                                    <div class="d-flex align-items-center">
+                                        <div style="width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(135deg, var(--apple-blue), #5ac8fa); display: flex; align-items: center; justify-content: center; margin-right: 16px;">
+                                            <i class="fas fa-user-plus" style="font-size: 1.25rem; color: white;"></i>
+                                        </div>
+                                        <div>
+                                            <h6 style="font-weight: 600; color: var(--apple-gray-800); margin-bottom: 4px;">Add New Members</h6>
+                                            <p style="color: var(--apple-gray-600); font-size: 0.9rem; margin-bottom: 0;">Register new library members</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 mb-4">
+                                <div class="book-management-card">
+                                    <div class="d-flex align-items-center">
+                                        <div style="width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(135deg, var(--apple-purple), #af52de); display: flex; align-items: center; justify-content: center; margin-right: 16px;">
+                                            <i class="fas fa-address-book" style="font-size: 1.25rem; color: white;"></i>
+                                        </div>
+                                        <div>
+                                            <h6 style="font-weight: 600; color: var(--apple-gray-800); margin-bottom: 4px;">Manage Members</h6>
+                                            <p style="color: var(--apple-gray-600); font-size: 0.9rem; margin-bottom: 0;">View and edit member information</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Check In/Out Section -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="glass-card">
+                    <div style="padding: 2rem;">
+                        <h3 style="font-size: 1.5rem; font-weight: 600; margin-bottom: 1.5rem; color: var(--apple-gray-800);">
+                            <i class="fas fa-exchange-alt me-2" style="color: var(--apple-orange);"></i>Check In/Out Management
+                        </h3>
+
+                        <div class="row">
+                            <div class="col-md-4 mb-4">
+                                <div class="checkin-checkout-card">
+                                    <i class="fas fa-sign-out-alt fa-3x mb-3" style="color: var(--apple-orange);"></i>
+                                    <h6 style="font-weight: 600; color: var(--apple-gray-800); margin-bottom: 8px;">Check Out Books</h6>
+                                    <p style="color: var(--apple-gray-600); font-size: 0.9rem; margin-bottom: 0;">Issue books to members</p>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4 mb-4">
+                                <div class="checkin-checkout-card">
+                                    <i class="fas fa-sign-in-alt fa-3x mb-3" style="color: var(--apple-green);"></i>
+                                    <h6 style="font-weight: 600; color: var(--apple-gray-800); margin-bottom: 8px;">Check In Books</h6>
+                                    <p style="color: var(--apple-gray-600); font-size: 0.9rem; margin-bottom: 0;">Return books to inventory</p>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4 mb-4">
+                                <div class="checkin-checkout-card">
+                                    <i class="fas fa-list fa-3x mb-3" style="color: var(--apple-blue);"></i>
+                                    <h6 style="font-weight: 600; color: var(--apple-gray-800); margin-bottom: 8px;">View Transactions</h6>
+                                    <p style="color: var(--apple-gray-600); font-size: 0.9rem; margin-bottom: 0;">Track all book movements</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = document.querySelector('.main-content');
+
+            if (sidebar.style.transform === 'translateX(-100%)') {
+                sidebar.style.transform = 'translateX(0)';
+                mainContent.style.marginLeft = '280px';
+            } else {
+                sidebar.style.transform = 'translateX(-100%)';
+                mainContent.style.marginLeft = '0';
+            }
+        }
+
+        // Animate metric values on load
+        document.addEventListener('DOMContentLoaded', function() {
+            function animateCounter(element, target) {
+                let current = 0;
+                const increment = target / 60;
+                const timer = setInterval(() => {
+                    current += increment;
+                    if (current >= target) {
+                        current = target;
+                        clearInterval(timer);
+                    }
+                    element.textContent = Math.floor(current);
+                }, 16);
+            }
+
+            document.querySelectorAll('.metric-value').forEach(el => {
+                const target = parseInt(el.textContent.replace('₹', '').replace(',', ''));
+                if (!isNaN(target)) {
+                    animateCounter(el, target);
+                }
+            });
+
+            // Stagger animation for cards
+            const cards = document.querySelectorAll('.glass-card, .metric-card, .activity-item, .quick-action-card, .student-overview-card, .book-management-card, .checkin-checkout-card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,27 +1,27 @@
-from flask import Flask,render_template,request,redirect,flash,url_for,jsonify
+from flask import Flask,render_template,request,redirect,flash,url_for,jsonify, session
 from flask_migrate import Migrate
-from models import db,Book,Member,Transaction,Stock,Charges
+from flask_login import LoginManager, login_user, logout_user, login_required, current_user
+from models import db,Book,Member,Transaction,Stock,Charges,Student,Admin,Settings
 import datetime
-import requests 
+import requests
 from sqlalchemy import desc
 from sqlalchemy.exc import IntegrityError
+from datetime import datetime, timedelta
 
 
 app=Flask(__name__)
 app.config['SQLALCHEMY_DATABASE_URI']='sqlite:///library.db'
 app.config['SECRET_KEY']='af9d4e10d142994285d0c1f861a70925'
+
 db.init_app(app)
 migrate=Migrate(app,db)
 
-@app.route('/')
-def index():
-    borrowed_books = db.session.query(Transaction).filter(Transaction.return_date == None).count()
-    total_books = Book.query.count()
-    total_members = Member.query.count()
-    total_rent_current_month = calculate_total_rent_current_month()
-    recent_transactions  =  db.session.query(Transaction,Book).join(Book).order_by(Transaction.issue_date.desc()).limit(5).all()
-
-    return render_template('index.html', borrowed_books=borrowed_books, total_books=total_books,total_members=total_members,recent_transactions=recent_transactions,total_rent_current_month=total_rent_current_month)
+# Initialize Flask-Login
+login_manager = LoginManager()
+login_manager.init_app(app)
+login_manager.login_view = 'login'
+login_manager.login_message = 'Please log in to access this page.'
+login_manager.login_message_category = 'info'
 
 def calculate_total_rent_current_month():
     current_month = datetime.datetime.now().month
@@ -350,3 +350,437 @@ def stock_update(id):
         db.session.commit()
         flash("Stock Updated" , "success")
     return render_template('stockupdate.html',stock=stock,book=book)
+
+@login_manager.user_loader
+def load_user(user_id):
+    # Check if user is a student or admin
+    student = Student.query.get(int(user_id))
+    if student:
+        return student
+    admin = Admin.query.get(int(user_id))
+    if admin:
+        return admin
+    return None
+
+@app.route('/admin_login', methods=['GET', 'POST'])
+def admin_login():
+    if current_user.is_authenticated:
+        if isinstance(current_user, Admin):
+            return redirect(url_for('admin_dashboard'))
+        else:
+            return redirect(url_for('student_dashboard'))
+
+    if request.method == 'POST':
+        username = request.form.get('username')
+        password = request.form.get('password')
+
+        admin = Admin.query.filter_by(username=username).first()
+        if admin and admin.check_password(password):
+            login_user(admin)
+            flash('Logged in successfully as Admin!', 'success')
+            return redirect(url_for('admin_dashboard'))
+        else:
+            flash('Invalid username or password!', 'error')
+
+    return render_template('admin_login.html')
+
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    if current_user.is_authenticated:
+        if isinstance(current_user, Student):
+            return redirect(url_for('student_dashboard'))
+        else:
+            return redirect(url_for('admin_dashboard'))
+
+    if request.method == 'POST':
+        user_type = request.form.get('user_type')
+        identifier = request.form.get('identifier')
+        password = request.form.get('password')
+
+        if user_type == 'student':
+            # For students, identifier is the register number
+            register_number = identifier
+
+            student = Student.query.filter_by(register_number=register_number).first()
+            if student and student.check_password(password):
+                login_user(student)
+                flash('Logged in successfully as Student!', 'success')
+                return redirect(url_for('student_dashboard'))
+            else:
+                flash('Invalid register number or password!', 'error')
+
+        elif user_type == 'admin':
+            # For admins, identifier is the username
+            username = identifier
+
+            admin = Admin.query.filter_by(username=username).first()
+            if admin and admin.check_password(password):
+                login_user(admin)
+                flash('Logged in successfully as Admin!', 'success')
+                return redirect(url_for('admin_dashboard'))
+            else:
+                flash('Invalid username or password!', 'error')
+
+    return render_template('login_apple.html')
+
+@app.route('/register', methods=['GET', 'POST'])
+def register():
+    if current_user.is_authenticated:
+        if isinstance(current_user, Student):
+            return redirect(url_for('student_dashboard'))
+        else:
+            return redirect(url_for('admin_dashboard'))
+
+    if request.method == 'POST':
+        register_number = request.form.get('register_number')
+        name = request.form.get('name')
+        email = request.form.get('email')
+        phone = request.form.get('phone')
+        address = request.form.get('address')
+        password = request.form.get('password')
+        confirm_password = request.form.get('confirm_password')
+
+        # Validation
+        errors = []
+
+        if not register_number or len(register_number) < 6:
+            errors.append('Register number must be at least 6 characters long')
+
+        if not name or len(name) < 2:
+            errors.append('Name must be at least 2 characters long')
+
+        if not email or '@' not in email:
+            errors.append('Please enter a valid email address')
+
+        if not phone or len(phone) != 10 or not phone.isdigit():
+            errors.append('Phone number must be exactly 10 digits')
+
+        if not address or len(address) < 10:
+            errors.append('Address must be at least 10 characters long')
+
+        if not password or len(password) < 6:
+            errors.append('Password must be at least 6 characters long')
+
+        if password != confirm_password:
+            errors.append('Passwords do not match')
+
+        # Check if register number already exists
+        existing_student = Student.query.filter_by(register_number=register_number).first()
+        if existing_student:
+            errors.append('Register number already exists')
+
+        # Check if email already exists
+        existing_email = Student.query.filter_by(email=email).first()
+        if existing_email:
+            errors.append('Email address already exists')
+
+        if errors:
+            for error in errors:
+                flash(error, 'error')
+            return render_template('register.html')
+
+        # Create new student
+        try:
+            new_student = Student(
+                register_number=register_number,
+                name=name,
+                email=email,
+                phone=phone,
+                address=address
+            )
+            new_student.set_password(password)
+
+            db.session.add(new_student)
+            db.session.commit()
+
+            flash('Registration successful! Please login with your credentials.', 'success')
+            return redirect(url_for('login'))
+
+        except Exception as e:
+            db.session.rollback()
+            flash(f'Registration failed. Please try again. Error: {str(e)}', 'error')
+            return render_template('register.html')
+
+    return render_template('register.html')
+
+@app.route('/logout')
+@login_required
+def logout():
+    logout_user()
+    flash('You have been logged out.', 'info')
+    return redirect(url_for('login'))
+
+@app.route('/student_dashboard')
+@login_required
+def student_dashboard():
+    if not isinstance(current_user, Student):
+        flash('Access denied. Student login required.', 'error')
+        return redirect(url_for('login'))
+
+    # Get student's borrowed books with fine calculations
+    borrowed_books = []
+    for transaction in current_user.transactions:
+        if not transaction.return_date:  # Only show currently borrowed books
+            # Calculate days overdue
+            days_overdue = (datetime.now().date() - transaction.due_date.date()).days
+            if days_overdue < 0:
+                days_overdue = 0
+
+            # Calculate fine using configurable rate
+            fine_rate = int(Settings.get_setting('fine_rate_per_day', 2))
+            fine_amount = days_overdue * fine_rate
+
+            # Update transaction with calculated fine
+            transaction.days_overdue = days_overdue
+            transaction.fine_amount = fine_amount
+
+            borrowed_books.append(transaction)
+
+    # Calculate summary statistics
+    total_fine = sum(book.fine_amount for book in borrowed_books)
+    overdue_books = [book for book in borrowed_books if book.days_overdue > 0]
+    on_time_books = [book for book in borrowed_books if book.days_overdue == 0]
+
+    return render_template('student_dashboard_apple.html',
+                         borrowed_books=borrowed_books,
+                         total_fine=total_fine,
+                         overdue_books=overdue_books,
+                         on_time_books=on_time_books)
+
+@app.route('/admin_dashboard')
+@login_required
+def admin_dashboard():
+    print(f"DEBUG: Admin dashboard called for user: {current_user.name} (type: {type(current_user).__name__})")
+
+    if not isinstance(current_user, Admin):
+        print(f"DEBUG: User is not admin, redirecting to login")
+        flash('Access denied. Admin login required.', 'error')
+        return redirect(url_for('login'))
+
+    print(f"DEBUG: User is admin, proceeding with dashboard")
+    # Get all students and their transaction data
+    students = Student.query.all()
+    student_data = []
+
+    for student in students:
+        # Get current borrowings for each student
+        current_borrowings = []
+        total_fine = 0
+
+        for transaction in student.transactions:
+            if not transaction.return_date:  # Only show currently borrowed books
+                # Calculate days overdue
+                days_overdue = (datetime.now().date() - transaction.due_date.date()).days
+                if days_overdue < 0:
+                    days_overdue = 0
+
+                # Calculate fine using configurable rate
+                fine_rate = int(Settings.get_setting('fine_rate_per_day', 2))
+                fine_amount = days_overdue * fine_rate
+                total_fine += fine_amount
+
+                transaction.days_overdue = days_overdue
+                transaction.fine_amount = fine_amount
+                current_borrowings.append(transaction)
+
+        student_data.append({
+            'student': student,
+            'current_borrowings': current_borrowings,
+            'total_fine': total_fine,
+            'total_books_borrowed': len(current_borrowings)
+        })
+
+    # Calculate overall statistics
+    total_students = len(students)
+    total_books_borrowed = sum(data['total_books_borrowed'] for data in student_data)
+    total_fines = sum(data['total_fine'] for data in student_data)
+
+    # Calculate total books in the system
+    from models import Book, Stock
+    total_books = Book.query.count()
+
+    print(f"DEBUG: Admin dashboard rendering with {total_students} students, {total_books_borrowed} borrowings, {total_books} total books, ₹{total_fines} fines")
+
+    return render_template('admin_dashboard_apple.html',
+                         students=students,
+                         student_data=student_data,
+                         total_students=total_students,
+                         total_books_borrowed=total_books_borrowed,
+                         total_books=total_books,
+                         total_fines=total_fines)
+
+# Modify the main index route to redirect to login if not authenticated
+@app.route('/')
+def index():
+    if current_user.is_authenticated:
+        if isinstance(current_user, Student):
+            return redirect(url_for('student_dashboard'))
+        else:
+            return redirect(url_for('admin_dashboard'))
+    else:
+        return redirect(url_for('login'))
+
+# Admin Student Management Routes
+@app.route('/admin/students')
+@login_required
+def manage_students():
+    if not isinstance(current_user, Admin):
+        flash('Access denied. Admin login required.', 'error')
+        return redirect(url_for('login'))
+
+    students = Student.query.all()
+    return render_template('admin_students.html', students=students)
+
+@app.route('/admin/student/add', methods=['POST'])
+@login_required
+def add_student():
+    if not isinstance(current_user, Admin):
+        flash('Access denied. Admin login required.', 'error')
+        return redirect(url_for('login'))
+
+    register_number = request.form.get('register_number')
+    name = request.form.get('name')
+    email = request.form.get('email')
+    phone = request.form.get('phone')
+    address = request.form.get('address')
+    password = request.form.get('password')
+    confirm_password = request.form.get('confirm_password')
+
+    # Validation
+    errors = []
+
+    if not register_number or len(register_number) < 6:
+        errors.append('Register number must be at least 6 characters long')
+
+    if not name or len(name) < 2:
+        errors.append('Name must be at least 2 characters long')
+
+    if not email or '@' not in email:
+        errors.append('Please enter a valid email address')
+
+    if not phone or len(phone) != 10 or not phone.isdigit():
+        errors.append('Phone number must be exactly 10 digits')
+
+    if not address or len(address) < 10:
+        errors.append('Address must be at least 10 characters long')
+
+    if not password or len(password) < 6:
+        errors.append('Password must be at least 6 characters long')
+
+    if password != confirm_password:
+        errors.append('Passwords do not match')
+
+    # Check if register number already exists
+    existing_student = Student.query.filter_by(register_number=register_number).first()
+    if existing_student:
+        errors.append('Register number already exists')
+
+    # Check if email already exists
+    existing_email = Student.query.filter_by(email=email).first()
+    if existing_email:
+        errors.append('Email address already exists')
+
+    if errors:
+        for error in errors:
+            flash(error, 'error')
+        return redirect(url_for('manage_students'))
+
+    # Create new student
+    try:
+        new_student = Student(
+            register_number=register_number,
+            name=name,
+            email=email,
+            phone=phone,
+            address=address
+        )
+        new_student.set_password(password)
+
+        db.session.add(new_student)
+        db.session.commit()
+
+        flash(f'Student {name} added successfully!', 'success')
+        return redirect(url_for('manage_students'))
+
+    except Exception as e:
+        db.session.rollback()
+        flash(f'Failed to add student. Error: {str(e)}', 'error')
+        return redirect(url_for('manage_students'))
+
+@app.route('/admin/settings')
+@login_required
+def admin_settings():
+    if not isinstance(current_user, Admin):
+        flash('Access denied. Admin login required.', 'error')
+        return redirect(url_for('login'))
+
+    # Get current settings
+    current_fine_rate = Settings.get_setting('fine_rate_per_day', 2)
+
+    # Get system statistics
+    total_students = Student.query.count()
+    total_borrowings = Transaction.query.filter(Transaction.return_date == None).count()
+    total_fines = 0
+
+    # Calculate total fines
+    for transaction in Transaction.query.filter(Transaction.return_date == None).all():
+        days_overdue = (datetime.now().date() - transaction.due_date.date()).days
+        if days_overdue > 0:
+            fine_rate = int(Settings.get_setting('fine_rate_per_day', 2))
+            total_fines += days_overdue * fine_rate
+
+    return render_template('admin_settings.html',
+                         current_fine_rate=current_fine_rate,
+                         total_students=total_students,
+                         total_borrowings=total_borrowings,
+                         total_fines=total_fines)
+
+@app.route('/admin/settings/update', methods=['POST'])
+@login_required
+def update_settings():
+    if not isinstance(current_user, Admin):
+        flash('Access denied. Admin login required.', 'error')
+        return redirect(url_for('login'))
+
+    fine_rate = request.form.get('fine_rate_per_day')
+
+    if not fine_rate:
+        flash('Fine rate is required.', 'error')
+        return redirect(url_for('admin_settings'))
+
+    try:
+        fine_rate = float(fine_rate)
+        if fine_rate < 0:
+            flash('Fine rate cannot be negative.', 'error')
+            return redirect(url_for('admin_settings'))
+
+        Settings.set_setting('fine_rate_per_day', fine_rate, 'Daily fine rate in rupees for overdue books')
+        flash(f'Fine rate updated to ₹{fine_rate} per day successfully!', 'success')
+
+    except ValueError:
+        flash('Invalid fine rate value.', 'error')
+
+    return redirect(url_for('admin_settings'))
+
+# Create database tables and add default admin user
+def create_tables():
+    with app.app_context():
+        db.create_all()
+
+        # Create default admin user if it doesn't exist
+        admin = Admin.query.filter_by(username='admin').first()
+        if not admin:
+            admin = Admin(username='admin', name='Administrator', email='admin@library.com')
+            admin.set_password('admin123')
+            db.session.add(admin)
+            db.session.commit()
+            print("Default admin user created successfully!")
+        else:
+            print("Admin user already exists")
+
+        # Initialize default settings if they don't exist
+        Settings.set_setting('fine_rate_per_day', 2, 'Daily fine rate in rupees for overdue books')
+
+if __name__ == '__main__':
+    create_tables()
+    app.run(debug=True)
